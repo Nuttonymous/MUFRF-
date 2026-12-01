@@ -16,6 +16,7 @@
   <!-- Static data -->
   <script src="data.js"></script>
   <script src="papers.js"></script>
+  <script src="papers_cache.js"></script>
 
   <style>
     /* ===== CSS RESET & VARIABLES ===== */
@@ -1780,7 +1781,64 @@
     // =====================================================================
     // MODAL
     // =====================================================================
+    let activeModalInstId = null;
+    const PAPER_LS_KEY = 'mufrf_papers_cache_v1';
+    const PAPER_LS_TTL = 7 * 24 * 60 * 60 * 1000; // 7 วัน
+
+    function getLocalPaperCache() {
+      try {
+        const raw = localStorage.getItem(PAPER_LS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (Date.now() - (parsed.ts || 0) > PAPER_LS_TTL) return {};
+        return parsed.items || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLocalPaperCache(entries) {
+      try {
+        const existing = getLocalPaperCache();
+        Object.assign(existing, entries);
+        localStorage.setItem(PAPER_LS_KEY, JSON.stringify({ ts: Date.now(), items: existing }));
+      } catch (e) { }
+    }
+
+    function parseCrossrefMessage(paper) {
+      let title = (paper.title && paper.title.length > 0) ? paper.title[0] : '';
+      if (!title && paper.assertion) {
+        const assertTitle = paper.assertion.find(a => a.name === 'articletitle');
+        if (assertTitle) title = assertTitle.value;
+      }
+      const year = paper.published && paper.published['date-parts'] ? paper.published['date-parts'][0][0] : '';
+      const journal = paper['container-title'] ? paper['container-title'][0] : '';
+
+      let abstractText = '';
+      if (paper.abstract) {
+        abstractText = paper.abstract.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        if (abstractText.length > 250) abstractText = abstractText.substring(0, 250) + '...';
+      }
+
+      let fallbackAuthor = '';
+      if (!abstractText && paper.author && paper.author.length > 0) {
+        const authors = paper.author.map(a => `${a.given || ''} ${a.family || ''}`.trim()).filter(Boolean);
+        fallbackAuthor = authors.slice(0, 3).join(', ');
+        if (authors.length > 3) fallbackAuthor += ' et al.';
+      }
+
+      return {
+        title,
+        year: year ? year.toString() : '',
+        journal,
+        abstractText,
+        fallbackAuthor,
+        isValid: true
+      };
+    }
+
     function openModal(inst) {
+      activeModalInstId = inst.id;
       const cfg = getGroupCfg(inst.groupId, inst.branch);
       const url = getBestImage(inst);
       const tags = Array.isArray(inst.domainTags) ? inst.domainTags : [];
@@ -1846,75 +1904,62 @@
       document.getElementById('modalOverlay').classList.add('open');
       document.body.style.overflow = 'hidden';
 
-      // Fetch related papers if any
-      const papers = (typeof relatedPapersData !== 'undefined') ? relatedPapersData[inst.id] : null;
-      if (papers && papers.length > 0) {
+      // Fetch related papers (Hybrid: static papers_cache.js + localStorage + parallel Crossref fallback)
+      const rawPapers = (typeof relatedPapersData !== 'undefined') ? relatedPapersData[inst.id] : null;
+      const papers = Array.isArray(rawPapers) ? rawPapers.map(d => (typeof d === 'string' ? d.trim() : '')).filter(Boolean) : [];
+      if (papers.length > 0) {
         const container = document.getElementById('relatedPapersContainer');
         const listEl = document.getElementById('relatedPapersList');
+        const yearFilterEl = document.getElementById('paperYearFilter');
+        const yearWrapperEl = document.getElementById('paperYearWrapper');
         container.style.display = 'block';
 
-        // Sequential fetch to avoid Crossref rate limiting (concurrency limit = 1)
-        const fetchAllPapers = async () => {
-          let results = [];
-          for (let doi of papers) {
-            try {
-              const r = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
-              results.push(r.ok ? await r.json() : null);
-            } catch (e) {
-              results.push(null);
-            }
-            await new Promise(resolve => setTimeout(resolve, 100)); // Be polite to API
+        const staticCache = (typeof relatedPapersCache !== 'undefined') ? relatedPapersCache : {};
+        const localCache = getLocalPaperCache();
+        const paperMap = new Map();
+        const missingDois = [];
+
+        papers.forEach(doi => {
+          const cached = staticCache[doi] || localCache[doi];
+          if (cached) {
+            paperMap.set(doi, { doi, doiLink: `https://doi.org/${doi}`, ...cached });
+          } else {
+            missingDois.push(doi);
           }
-          return results;
+        });
+
+        let selectedYear = 'all';
+
+        const syncYearFilter = () => {
+          const availableYears = new Set();
+          paperMap.forEach(p => {
+            if (p.isValid && p.year) availableYears.add(p.year);
+          });
+          if (availableYears.size > 0 && yearWrapperEl && yearFilterEl) {
+            yearWrapperEl.style.display = 'flex';
+            const sortedYears = Array.from(availableYears).sort((a, b) => b - a);
+            yearFilterEl.innerHTML = `<option value="all">ทั้งหมด</option>` +
+              sortedYears.map(y => `<option value="${y}"${y === selectedYear ? ' selected' : ''}>${y}</option>`).join('');
+          }
         };
 
-        fetchAllPapers().then(results => {
-          let availableYears = new Set();
-          let papersData = []; // Store parsed paper data for filtering
+        const renderPapers = (filterYear, pendingCount = 0) => {
+          if (activeModalInstId !== inst.id) return;
+          selectedYear = filterYear;
+          let html = '';
 
-          results.forEach((res, idx) => {
-            if (res && res.message) {
-              const paper = res.message;
-              let title = (paper.title && paper.title.length > 0) ? paper.title[0] : '';
-              if (!title && paper.assertion) {
-                const assertTitle = paper.assertion.find(a => a.name === 'articletitle');
-                if (assertTitle) title = assertTitle.value;
-              }
-              const year = paper.published && paper.published['date-parts'] ? paper.published['date-parts'][0][0] : '';
-              if (year) availableYears.add(year.toString());
-              const journal = paper['container-title'] ? paper['container-title'][0] : '';
+          if (pendingCount > 0) {
+            html += `<div style="font-size:0.8rem; color:var(--text-muted); padding:4px 0;">กำลังโหลดข้อมูลเพิ่มเติมอีก ${pendingCount} รายการ...</div>`;
+          }
 
-              let abstractText = '';
-              if (paper.abstract) {
-                abstractText = paper.abstract.replace(/<[^>]+>/g, '').trim();
-                if (abstractText.length > 250) abstractText = abstractText.substring(0, 250) + '...';
-              }
+          papers.forEach(doi => {
+            const p = paperMap.get(doi);
+            if (!p) return;
+            if (filterYear !== 'all' && p.year !== filterYear && p.isValid) return;
+            if (filterYear !== 'all' && !p.isValid) return;
 
-              let fallbackAuthor = '';
-              if (!abstractText && paper.author && paper.author.length > 0) {
-                const authors = paper.author.map(a => `${a.given || ''} ${a.family || ''}`.trim());
-                fallbackAuthor = authors.slice(0, 3).join(', ');
-                if (authors.length > 3) fallbackAuthor += ' et al.';
-              }
-
-              const doiLink = `https://doi.org/${papers[idx]}`;
-              papersData.push({
-                doi: papers[idx],
-                title, year: year ? year.toString() : '', journal, abstractText, fallbackAuthor, doiLink, isValid: true
-              });
-            } else {
-              papersData.push({ doi: papers[idx], isValid: false });
-            }
-          });
-
-          const renderPapers = (filterYear) => {
-            let html = '';
-            papersData.forEach(p => {
-              if (filterYear !== 'all' && p.year !== filterYear && p.isValid) return;
-              if (filterYear !== 'all' && !p.isValid) return; // Hide invalid DOI entries when filtering by specific year
-
-              if (p.isValid) {
-                html += `
+            if (p.isValid) {
+              html += `
                 <a href="${p.doiLink}" target="_blank" rel="noopener noreferrer" class="paper-card" style="display:block; padding:12px 16px; background:var(--bg-secondary); border:1px solid var(--glass-border); border-radius:var(--radius-md); text-decoration:none; transition:var(--transition-fast);">
                   <div style="font-size:0.9rem; font-weight:600; color:var(--text-primary); line-height:1.4; margin-bottom:6px;">${esc(p.title)}</div>
                   ${p.abstractText
@@ -1924,42 +1969,73 @@
                   <div style="font-size:0.75rem; color:var(--accent-purple); font-weight:600;">${esc(p.journal)} ${p.year ? `(${p.year})` : ''}</div>
                 </a>
               `;
-              } else {
-                const doiLink = `https://doi.org/${p.doi}`;
-                html += `
+            } else {
+              const doiLink = `https://doi.org/${p.doi}`;
+              html += `
                 <a href="${doiLink}" target="_blank" rel="noopener noreferrer" class="paper-card" style="display:block; padding:12px 16px; background:var(--bg-secondary); border:1px solid var(--glass-border); border-radius:var(--radius-md); text-decoration:none; transition:var(--transition-fast);">
                   <div style="font-size:0.9rem; font-weight:600; color:var(--text-primary); line-height:1.4; margin-bottom:4px;">Paper DOI: ${esc(p.doi)}</div>
                   <div style="font-size:0.8rem; color:var(--text-secondary);">คลิกเพื่อดูรายละเอียดผลงานวิจัย (View on doi.org)</div>
                 </a>
               `;
-              }
-            });
-
-            if (html === '') {
-              html = `<div style="font-size:0.85rem; color:var(--text-muted);">ไม่มีผลงานวิจัยในปี ${filterYear}</div>`;
             }
-            listEl.innerHTML = html;
-          };
+          });
 
-          const yearFilterEl = document.getElementById('paperYearFilter');
-          const yearWrapperEl = document.getElementById('paperYearWrapper');
-          if (availableYears.size > 0) {
-            if (yearWrapperEl) yearWrapperEl.style.display = 'flex';
-            const sortedYears = Array.from(availableYears).sort((a, b) => b - a);
-            yearFilterEl.innerHTML = `<option value="all">ทั้งหมด</option>` + sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
-
-            yearFilterEl.addEventListener('change', (e) => {
-              renderPapers(e.target.value);
-            });
+          if (html === '' && pendingCount === 0) {
+            html = `<div style="font-size:0.85rem; color:var(--text-muted);">ไม่มีผลงานวิจัยในปี ${esc(filterYear)}</div>`;
           }
+          listEl.innerHTML = html;
+        };
 
-          // Initial render
-          renderPapers('all');
-        });
+        if (yearFilterEl) {
+          yearFilterEl.addEventListener('change', (e) => {
+            renderPapers(e.target.value, remainingToFetch);
+          });
+        }
+
+        let remainingToFetch = missingDois.length;
+        syncYearFilter();
+        renderPapers('all', remainingToFetch);
+
+        if (missingDois.length > 0) {
+          (async () => {
+            const CONCURRENCY = 5;
+            const newCacheEntries = {};
+            for (let i = 0; i < missingDois.length; i += CONCURRENCY) {
+              if (activeModalInstId !== inst.id) return;
+              const batch = missingDois.slice(i, i + CONCURRENCY);
+              await Promise.all(batch.map(async (doi) => {
+                try {
+                  const r = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+                  if (r.ok) {
+                    const res = await r.json();
+                    if (res && res.message) {
+                      const parsed = parseCrossrefMessage(res.message);
+                      paperMap.set(doi, { doi, doiLink: `https://doi.org/${doi}`, ...parsed });
+                      newCacheEntries[doi] = parsed;
+                      return;
+                    }
+                  }
+                  const invalidEntry = { isValid: false };
+                  paperMap.set(doi, { doi, ...invalidEntry });
+                  if (r.status === 404) newCacheEntries[doi] = invalidEntry;
+                } catch (e) {
+                  paperMap.set(doi, { doi, isValid: false });
+                }
+              }));
+              remainingToFetch = Math.max(0, missingDois.length - (i + batch.length));
+              syncYearFilter();
+              renderPapers(selectedYear, remainingToFetch);
+            }
+            if (Object.keys(newCacheEntries).length > 0) {
+              saveLocalPaperCache(newCacheEntries);
+            }
+          })();
+        }
       }
     }
 
     function closeModal() {
+      activeModalInstId = null;
       document.getElementById('modalOverlay').classList.remove('open');
       document.body.style.overflow = '';
     }
