@@ -22,6 +22,7 @@ const relatedPapersData = {
   4: [
     "10.1016/j.fct.2025.115743",
     "10.1002/cbin.70013",
+    "10.1021/acs.jproteome.3c00502",
     // "10.xxxx/yyyy"
   ],
 
@@ -85,6 +86,7 @@ const relatedPapersData = {
   15: [
     "10.31557/apjcp.2026.27.1.183",
     "10.1016/j.bbrc.2024.150429",
+    "10.31557/apjcp.2026.27.7.2615",
     // "10.xxxx/yyyy"
   ],
 
@@ -97,6 +99,7 @@ const relatedPapersData = {
   17: [
     "10.1002/cbf.70256",
     "10.1016/j.biombioe.2023.107005",
+    "10.1080/14686996.2023.2260298",
 
     // "10.xxxx/yyyy"
   ],
@@ -120,6 +123,7 @@ const relatedPapersData = {
   21: [
     "10.1038/s41598-024-57631-9",
     "10.1016/j.biombioe.2023.107005",
+    "10.1080/14686996.2023.2260298",
     // "10.xxxx/yyyy"
   ],
 
@@ -142,12 +146,14 @@ const relatedPapersData = {
   // 25: LC-MS Triple TOF (High Resolution)
   25: [
     "10.3390/cosmetics13030107",
-    "10.3390/ijms27177782"
+    "10.3390/ijms27177782",
+    "10.1016/j.materresbull.2023.112181",
     // "10.xxxx/yyyy"
   ],
 
   // 26: LC-MS Triple Quadrupole (QTRAP)
   26: [
+    "10.1016/j.materresbull.2023.112181",
     // "10.xxxx/yyyy"
   ],
 
@@ -161,11 +167,13 @@ const relatedPapersData = {
     "10.1002/ajoc.202400808",
     "10.1002/asia.202400176",
     "10.1055/a-2259-5395",
+    "10.1039/d3ob00999h",
     // "10.xxxx/yyyy"
   ],
 
   // 29: Fast Protein Liquid Chromatograph (FPLC)
   29: [
+    "10.1016/j.ijbiomac.2026.155362",
     // "10.xxxx/yyyy"
   ],
 
@@ -184,6 +192,7 @@ const relatedPapersData = {
     "10.1016/j.afres.2025.101353",
     "10.1038/s41598-024-66650-5",
     "10.1021/acsomega.3c08653",
+    "10.1039/d3ra01357j",
     // "10.xxxx/yyyy"
   ],
 
@@ -237,6 +246,8 @@ const relatedPapersData = {
 
   // 42: High-Resolution Inverted Microscope
   42: [
+    "10.1016/j.jip.2023.108020",
+    "10.3390/ani13122006",
     // "10.xxxx/yyyy"
   ],
 
@@ -248,11 +259,14 @@ const relatedPapersData = {
     "10.1101/2024.06.15.599175",
     "10.1016/j.micres.2024.127749",
     "10.1016/j.isci.2024.109790",
+    "10.1128/aac.00764-23",
+    "10.1038/s41598-023-36034-2",
     // "10.xxxx/yyyy"
   ],
 
   // 44: Optical Sectioning Microscope
   44: [
+    "10.1242/bio.060070",
     // "10.xxxx/yyyy"
   ],
 
@@ -277,6 +291,8 @@ const relatedPapersData = {
     "10.1016/j.chemosphere.2024.142536",
     "10.1016/j.fuproc.2026.108578",
     "10.1016/j.jtice.2023.105301",
+    "10.1038/s41598-023-48456-z",
+    "10.1080/14686996.2023.2260298",
     // "10.xxxx/yyyy"
   ],
 
@@ -310,6 +326,18 @@ const relatedPapersData = {
     "10.3390/polym16020232",
     "10.1016/j.biombioe.2023.107005",
     "10.1016/j.lwt.2023.115720",
+    "10.3390/polym15244697",
+    "10.3390/polym15214287",
+    "10.3390/su152115400",
+    "10.1021/acsomega.3c02690",
+    "10.3390/polym15183832",
+    "10.3390/polym15183691",
+    "10.1016/j.mtchem.2023.101664",
+    "10.1021/acsomega.3c02688",
+    "10.1021/acsomega.3c02328",
+    "10.3390/polym15132895",
+    "10.3390/vetsci13111252",
+    "10.1039/d6ra06010b",
     // "10.xxxx/yyyy"
   ],
 
@@ -340,6 +368,15 @@ const relatedPapersData = {
     "10.1016/j.biombioe.2023.107005",
     "10.3390/nano14010047",
     "10.1038/s41598-023-49982-6",
+    "10.3390/antibiotics12111598",
+    "10.1021/acsaem.3c01675",
+    "10.1016/j.ijpx.2023.100209",
+    "10.1038/s41598-023-37155-4",
+    "10.1109/nano58406.2023.10231250",
+    "10.1109/nano58406.2023.10231190",
+    "10.1002/app.54317",
+    "10.1039/d3ra02691d",
+    "10.1016/j.isci.2026.117997",
     // "10.xxxx/yyyy"
   ],
 
@@ -435,6 +472,14 @@ const relatedPapersData = {
     "10.1016/j.heliyon.2024.e27574",
     "10.1016/j.jiec.2023.09.012",
     "10.1038/s41598-023-49982-6",
+    "10.3390/polym15214287",
+    "10.1016/j.jece.2023.110534",
+    "10.1038/s41598-023-38436-8",
+    "10.1007/s10853-023-08694-y",
+    "10.1039/d3ra02691d",
+    "10.1038/s41598-023-36425-5",
+    "10.1016/j.isci.2026.117997",
+    "10.1016/j.synthmet.2026.118333",
     // "10.xxxx/yyyy"
   ],
 
@@ -443,6 +488,7 @@ const relatedPapersData = {
     "10.1016/j.surfin.2026.108604",
     "10.1016/j.psep.2025.01.006",
     "10.1039/d4ra04585h",
+    "10.1016/j.ijbiomac.2026.155362",
     // "10.xxxx/yyyy"
   ],
 
@@ -465,6 +511,8 @@ const relatedPapersData = {
     "10.1021/acsami.3c14760",
     "10.3390/polym16020232",
     "10.1016/j.biombioe.2023.107005",
+    "10.1021/acsabm.3c00596",
+    "10.1021/acs.orglett.3c02641",
     // "10.xxxx/yyyy"
   ],
 
@@ -475,6 +523,8 @@ const relatedPapersData = {
     "10.1002/prp2.70148",
     "10.1038/s41598-024-66650-5",
     "10.1016/j.heliyon.2024.e33097",
+    "10.2965/jwet.22-138",
+    "10.1038/s41598-023-36561-y",
     // "10.xxxx/yyyy"
   ],
 
@@ -495,6 +545,9 @@ const relatedPapersData = {
     "10.1016/j.jafr.2024.101272",
     "10.1080/15226514.2024.2317878",
     "10.1016/j.scitotenv.2024.170791",
+    "10.1016/j.ecoenv.2023.115800",
+    "10.1016/j.jece.2023.110534",
+    "10.1016/j.ijbiomac.2026.155362",
     // "10.xxxx/yyyy"
   ],
 
@@ -502,6 +555,7 @@ const relatedPapersData = {
   70: [
     "10.1038/s41598-025-24052-1",
     "10.58837/chula.jmbs.7.s1.21",
+    "10.1016/j.ijbiomac.2026.155362"
     // "10.xxxx/yyyy"
   ],
 
@@ -519,6 +573,9 @@ const relatedPapersData = {
     "10.1038/s41598-024-66650-5",
     "10.3390/foods13050669",
     "10.1021/acsomega.3c08653",
+    "10.1021/acsaem.3c01675",
+    "10.1016/j.isci.2026.117997",
+    "10.1039/d6ra06010b",
     // "10.xxxx/yyyy"
   ],
 
@@ -591,7 +648,11 @@ const relatedPapersData = {
     "10.1016/j.susmat.2024.e00973",
     "10.3390/polym16131767",
     "10.1016/j.biombioe.2023.107005",
-    "10.1038/s41598-023-49982-6",
+    "10.1007/s11224-023-02263-4",
+    "10.3390/foods12244480",
+    "10.3390/polym15214287",
+    "10.1016/j.ijpx.2023.100209",
+
     // "10.xxxx/yyyy"
   ],
 
@@ -610,7 +671,6 @@ const relatedPapersData = {
   // 82: Nanoscale X-ray Computed Tomograph (Nano-CT)
   82: [
     "10.1371/journal.pone.0349259",
-    "10.1038/s41598-025-06485-w",
     "10.1038/s41598-025-06485-w",
     // "10.xxxx/yyyy"
   ],
@@ -667,6 +727,27 @@ const relatedPapersData = {
     "10.1016/j.biombioe.2023.107005",
     "10.1016/j.jwpe.2023.104636",
     "10.1038/s41598-023-49982-6",
+    "10.3390/polym15244697",
+    "10.1021/acsomega.3c05758",
+    "10.1021/acsomega.3c07336",
+    "10.1021/acsaem.3c01675",
+    "10.1080/14686996.2023.2260298",
+    "10.1016/j.jece.2023.110534",
+    "10.1021/acsomega.3c02690",
+    "10.3390/polym15183832",
+    "10.3390/polym15183691",
+    "10.1016/j.ijpx.2023.100209",
+    "10.1038/s41598-023-38436-8",
+    "10.1016/j.diamond.2023.110130",
+    "10.1021/acsomega.3c02688",
+    "10.1038/s41598-023-37155-4",
+    "10.1007/s42247-023-00520-0",
+    "10.1039/d3ra01357j",
+    "10.1038/s41598-023-36425-5",
+    "10.1016/j.materresbull.2023.112181",
+    "10.1016/j.isci.2026.117997",
+    "10.1039/d6ra06010b",
+    "10.1016/j.synthmet.2026.118333",
     // "10.xxxx/yyyy"
   ],
 
@@ -679,6 +760,7 @@ const relatedPapersData = {
   // 85: Wavelength Dispersive X-ray Fluorescence (WDXRF)
   85: [
     "10.1016/j.scitotenv.2024.170791",
+    "10.1016/j.ijpx.2023.100209",
     // "10.xxxx/yyyy"
   ],
 
@@ -692,12 +774,86 @@ const relatedPapersData = {
     "10.1021/acsapm.4c00931",
     "10.1016/j.isci.2024.109306",
     "10.1016/j.scitotenv.2024.170791",
+    "10.1039/d3ra01357j",
     // "10.xxxx/yyyy"
   ],
 
   // 87: High Performance Computing (HPC) Facility
   87: [
     "10.1016/j.compbiomed.2025.111313",
+    // "10.xxxx/yyyy"
+  ],
+
+  // ────────────────── MUSC (Lab Animal Instrument) ──────────────────
+  // 88: Advanced Preclinical Optical Imaging (IVIS Spectrum)
+  88: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 89: Multiphoton microscope
+  89: [
+    "10.1002/1873-3468.70504",
+    // "10.xxxx/yyyy"
+  ],
+
+  // 90: VECTor6 CT All-In-One PET/SPECT/CT Imaging System
+  90: [
+    "10.1038/s41598-025-06485-w",
+    // "10.xxxx/yyyy"
+  ],
+
+  // 91: VO2 MAX (Rodent/Mouse Metabolic Treadmill)
+  91: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 92: 3D Bioprinter
+  92: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 93: Hematology analyzer
+  93: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 94: Blood chemistry analyzer
+  94: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 95: Blood Gas and Chemistry Analyzer i-STAT 1
+  95: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 96: Fluorescence Microscope
+  96: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 97: Stereo microscope
+  97: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 98: Cryostat
+  98: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 99: Tissue homogenizer
+  99: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 100: Gel documentation system
+  100: [
+    // "10.xxxx/yyyy"
+  ],
+
+  // 101: Micromanipulation and Microinjection System
+  101: [
     // "10.xxxx/yyyy"
   ],
 
